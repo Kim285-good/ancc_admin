@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { deleteImage } from "@/lib/cloudinary";
+import { deleteMemberPhoto } from "@/lib/cloudinary";
 import { validateMember, type MemberErrors, type MemberValues } from "@/lib/member-validation";
 import * as members from "@/lib/members";
 
@@ -60,7 +60,7 @@ export async function deleteMember(id: string, confirmText: string): Promise<{ e
     if (err instanceof members.LastAdminError) return { error: "마지막 관리자는 탈퇴 처리할 수 없습니다." };
     throw err;
   }
-  if (removed?.photo) await deleteImage(removed.photo.publicId, { private: true });
+  if (removed?.photo) await deleteMemberPhoto(removed.photo);
   revalidatePath("/members");
   redirect("/members");
 }

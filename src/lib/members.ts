@@ -1,7 +1,7 @@
 import "server-only";
 import { ObjectId, type Filter, type WithId } from "mongodb";
 import { getDb } from "@/lib/db/mongodb";
-import type { PrivateImage } from "@/lib/cloudinary";
+import type { MemberPhoto } from "@/lib/cloudinary";
 import type { MemberValues } from "@/lib/member-validation";
 
 /**
@@ -21,7 +21,7 @@ type MemberDoc = {
   birthDate?: string;
   gender?: string;
   position?: string;
-  photo?: PrivateImage;
+  photo?: MemberPhoto;
   passwordHash?: string;
   role: "member" | "admin";
   accounts?: { provider: string; providerAccountId: string }[];

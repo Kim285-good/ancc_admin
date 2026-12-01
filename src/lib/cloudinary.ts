@@ -94,14 +94,34 @@ export function thumbnail(src: string, size = 400) {
     : src;
 }
 
-/** 홈페이지 회원가입 때 비공개(type: authenticated)로 올린 증명사진 */
+/**
+ * 홈페이지 회원가입 때 올린 증명사진
+ * - 지금 형식: 비공개(type: authenticated) { publicId, version, format } → 서명 URL 로만 볼 수 있음
+ * - 예전 형식: 공개 업로드 { url, publicId } (비공개 저장이 도입되기 전에 가입한 회원)
+ */
 export type PrivateImage = { publicId: string; version: number; format: string };
+export type LegacyImage = { url: string; publicId: string };
+export type MemberPhoto = PrivateImage | LegacyImage;
+
+export const isLegacyPhoto = (photo: MemberPhoto): photo is LegacyImage => "url" in photo && typeof photo.url === "string";
+
+/** 증명사진을 볼 수 있는 주소. transformation 예: "c_fill,g_face,w_300,h_400" */
+export function memberPhotoUrl(photo: MemberPhoto, transformation = "") {
+  if (isLegacyPhoto(photo)) {
+    return transformation ? photo.url.replace("/image/upload/", `/image/upload/${transformation}/`) : photo.url;
+  }
+  return signedImageUrl(photo, transformation);
+}
+
+/** 증명사진 삭제 (형식에 맞는 type 으로) */
+export function deleteMemberPhoto(photo: MemberPhoto) {
+  return deleteImage(photo.publicId, { private: !isLegacyPhoto(photo) });
+}
 
 /**
  * 비공개 이미지를 볼 수 있는 서명 URL (ancc/src/lib/cloudinary.ts 의 signedImageUrl 과 같은 방식)
- * transformation 예: "c_fill,g_face,w_120,h_160"
  */
-export function signedImageUrl(image: PrivateImage, transformation = "") {
+function signedImageUrl(image: PrivateImage, transformation = "") {
   const { cloudName, apiSecret } = config();
   const source = `${image.publicId}.${image.format}`;
   const toSign = [transformation, source].filter(Boolean).join("/");

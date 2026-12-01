@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Card, PageHeader } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { isCloudinaryConfigured, signedImageUrl } from "@/lib/cloudinary";
+import { isCloudinaryConfigured, memberPhotoUrl } from "@/lib/cloudinary";
 import { formatDateTime } from "@/lib/format";
 import { getMember, METHOD_LABELS } from "@/lib/members";
 import { updateMember } from "../actions";
@@ -19,7 +19,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
   if (!member) notFound();
 
   const isSelf = admin.id === member.id;
-  const photo = member.photo && isCloudinaryConfigured() ? signedImageUrl(member.photo, "c_fill,g_face,w_300,h_400") : null;
+  const photo = member.photo && isCloudinaryConfigured() ? memberPhotoUrl(member.photo, "c_fill,g_face,w_300,h_400") : null;
   const age = member.birthDate ? koreanAge(member.birthDate) : null;
 
   return (
