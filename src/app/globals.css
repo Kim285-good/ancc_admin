@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-pretendard), -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+/* 색상 토큰: 홈페이지(ancc)와 같은 값을 씁니다 */
+@theme {
+  --color-ink: #16181d; /* 본문 글자 */
+  --color-muted: #6b7079; /* 보조 글자 */
+  --color-line: #e7e8eb; /* 구분선 */
+  --color-surface: #f6f7f8; /* 옅은 배경 */
+  --color-accent: #2d5a46; /* 포인트 색 */
+  --color-accent-soft: #e8f0ec;
+}
+
+body {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  word-break: keep-all;
+}
