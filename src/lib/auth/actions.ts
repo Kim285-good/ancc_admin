@@ -13,7 +13,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
   if (!isDbConfigured()) return { email, message: "데이터베이스가 연결되지 않았습니다. .env 의 MONGODB_URI 를 확인하세요." };
 
   try {
-    await signIn("credentials", { email, password, redirectTo: "/" });
+    await signIn("credentials", { email, password, redirectTo: "/members" });
   } catch (err) {
     // redirect 는 에러 형태로 던져지므로, 인증 실패(AuthError)만 잡고 나머지는 다시 던집니다.
     if (err instanceof AuthError) {
@@ -26,7 +26,7 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
 export async function socialLogin(provider: SocialProviderId) {
   // 클라이언트에서 넘어온 값이므로 켜져 있는 제공자인지 확인
   if (!socialProviders.some((p) => p.id === provider && p.enabled)) throw new Error("지원하지 않는 로그인 방식입니다.");
-  await signIn(provider, { redirectTo: "/" });
+  await signIn(provider, { redirectTo: "/members" });
 }
 
 export async function logout() {

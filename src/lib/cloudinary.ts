@@ -67,10 +67,15 @@ export function toPhotoSrc(url: string, publicId: string, folder: string): strin
 }
 
 /** 실패해도 화면 흐름을 막지 않도록 오류는 기록만 합니다. */
-export async function deleteImage(publicId: string) {
+export async function deleteImage(publicId: string, { private: isPrivate = false } = {}) {
   try {
     const { cloudName, apiKey, apiSecret } = config();
-    const params = { public_id: publicId, timestamp: String(Math.floor(Date.now() / 1000)) };
+    const params = {
+      public_id: publicId,
+      timestamp: String(Math.floor(Date.now() / 1000)),
+      // 비공개 이미지(증명사진)는 type 을 맞춰야 지워지고, CDN 캐시도 함께 비웁니다.
+      ...(isPrivate && { type: "authenticated", invalidate: "true" }),
+    };
     const body = new FormData();
     for (const [k, v] of Object.entries(params)) body.append(k, v);
     body.append("api_key", apiKey);
@@ -87,4 +92,25 @@ export function thumbnail(src: string, size = 400) {
   return src.includes("res.cloudinary.com/") && src.includes("/image/upload/")
     ? src.replace("/image/upload/", `/image/upload/c_fill,w_${size},h_${size},g_auto,f_auto,q_auto/`)
     : src;
+}
+
+/** 홈페이지 회원가입 때 비공개(type: authenticated)로 올린 증명사진 */
+export type PrivateImage = { publicId: string; version: number; format: string };
+
+/**
+ * 비공개 이미지를 볼 수 있는 서명 URL (ancc/src/lib/cloudinary.ts 의 signedImageUrl 과 같은 방식)
+ * transformation 예: "c_fill,g_face,w_120,h_160"
+ */
+export function signedImageUrl(image: PrivateImage, transformation = "") {
+  const { cloudName, apiSecret } = config();
+  const source = `${image.publicId}.${image.format}`;
+  const toSign = [transformation, source].filter(Boolean).join("/");
+  const signature = createHash("sha1")
+    .update(toSign + apiSecret)
+    .digest("base64")
+    .slice(0, 8)
+    .replace(/\//g, "_")
+    .replace(/\+/g, "-");
+  const parts = [`s--${signature}--`, transformation, `v${image.version}`, source].filter(Boolean);
+  return `https://res.cloudinary.com/${cloudName}/image/authenticated/${parts.join("/")}`;
 }

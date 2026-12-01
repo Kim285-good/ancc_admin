@@ -5,7 +5,7 @@ import { logout } from "@/lib/auth/actions";
 
 /** 메뉴는 기능이 추가될 때마다 여기에 늘려갑니다. */
 const navItems = [
-  { href: "/", label: "대시보드" },
+  { href: "/members", label: "회원" },
   { href: "/albums", label: "사진첩" },
 ];
 
