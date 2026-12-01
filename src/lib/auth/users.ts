@@ -12,6 +12,7 @@ type UserDoc = {
   email?: string;
   passwordHash?: string;
   role: "member" | "admin";
+  accounts?: { provider: string; providerAccountId: string }[];
 };
 
 export type AdminUser = { id: string; name: string; email?: string };
@@ -28,6 +29,15 @@ export async function verifyAdmin(email: string, password: string): Promise<Admi
   const ok = await verifyPassword(password, doc?.passwordHash ?? DUMMY_HASH);
   if (!doc?.passwordHash || !ok || doc.role !== "admin") return null;
 
+  await col.updateOne({ _id: doc._id }, { $set: { lastLoginAt: new Date() } });
+  return { id: doc._id.toHexString(), name: doc.name, ...(doc.email && { email: doc.email }) };
+}
+
+/** 소셜 계정과 연결된 관리자를 찾습니다. (연결은 홈페이지 회원가입 때 만들어집니다) */
+export async function findAdminByAccount(provider: string, providerAccountId: string): Promise<AdminUser | null> {
+  const col = await users();
+  const doc = await col.findOne({ accounts: { $elemMatch: { provider, providerAccountId } }, role: "admin" });
+  if (!doc) return null;
   await col.updateOne({ _id: doc._id }, { $set: { lastLoginAt: new Date() } });
   return { id: doc._id.toHexString(), name: doc.name, ...(doc.email && { email: doc.email }) };
 }

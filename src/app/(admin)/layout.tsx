@@ -4,7 +4,10 @@ import { requireAdmin } from "@/lib/auth/require-admin";
 import { logout } from "@/lib/auth/actions";
 
 /** 메뉴는 기능이 추가될 때마다 여기에 늘려갑니다. */
-const navItems = [{ href: "/", label: "대시보드" }];
+const navItems = [
+  { href: "/", label: "대시보드" },
+  { href: "/albums", label: "사진첩" },
+];
 
 /** 로그인한 관리자만 볼 수 있는 영역의 공통 틀 */
 export default function AdminLayout({ children }: { children: ReactNode }) {

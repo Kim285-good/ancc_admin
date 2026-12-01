@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { LoginForm } from "./LoginForm";
+import { SocialButtons } from "./SocialButtons";
 
 export const metadata: Metadata = { title: "로그인" };
 
@@ -16,6 +17,7 @@ export default function LoginPage() {
           <Suspense fallback={<div className="h-64" />}>
             <LoginForm />
           </Suspense>
+          <SocialButtons />
         </div>
       </div>
     </div>

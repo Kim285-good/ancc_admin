@@ -1,7 +1,7 @@
 "use server";
 
 import { AuthError } from "next-auth";
-import { signIn, signOut } from "@/auth";
+import { signIn, signOut, socialProviders, type SocialProviderId } from "@/auth";
 import { isDbConfigured } from "@/lib/db/mongodb";
 
 export type LoginState = { email?: string; message?: string } | undefined;
@@ -21,6 +21,12 @@ export async function login(_prev: LoginState, form: FormData): Promise<LoginSta
     }
     throw err;
   }
+}
+
+export async function socialLogin(provider: SocialProviderId) {
+  // 클라이언트에서 넘어온 값이므로 켜져 있는 제공자인지 확인
+  if (!socialProviders.some((p) => p.id === provider && p.enabled)) throw new Error("지원하지 않는 로그인 방식입니다.");
+  await signIn(provider, { redirectTo: "/" });
 }
 
 export async function logout() {
