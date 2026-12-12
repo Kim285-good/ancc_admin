@@ -71,7 +71,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
               <label htmlFor="q" className="block text-sm font-semibold">
                 검색
               </label>
-              <input id="q" name="q" type="search" defaultValue={q} placeholder="이름 · 이메일 · 연락처" className={`${inputClass} h-11 border-line py-0`} />
+              <input id="q" name="q" type="search" defaultValue={q} placeholder="이름 · 이메일 · 연락처 · 차량 번호" className={`${inputClass} h-11 border-line py-0`} />
             </div>
             <div>
               <label htmlFor="mokjang" className="block text-sm font-semibold">
@@ -119,13 +119,14 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
             <p className="mt-4 rounded-xl bg-surface p-8 text-center text-sm text-muted">{filtered ? "검색 결과 없음" : "회원 없음"}</p>
           ) : (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[62rem] text-left text-sm">
+              <table className="w-full min-w-[70rem] text-left text-sm">
                 <thead className="border-y border-line bg-surface text-xs text-muted">
                   <tr>
                     <th scope="col" className="px-3 py-2.5 font-semibold">이름</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">목장</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">직분</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">연락처</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold">차량</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">이메일</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">가입 방식</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">가입일</th>
@@ -144,6 +145,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                       <td className="px-3 py-3">{m.mokjang ?? <Badge>미배정</Badge>}</td>
                       <td className="px-3 py-3">{m.position ?? <Muted />}</td>
                       <td className="px-3 py-3 tabular-nums">{m.phone ?? <Muted />}</td>
+                      <td className="px-3 py-3 tabular-nums">{m.vehicles?.length ? m.vehicles.map((v) => v.plate).join(", ") : <Muted />}</td>
                       <td className="px-3 py-3">
                         {m.email ? (
                           <>

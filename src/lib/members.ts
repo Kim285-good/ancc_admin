@@ -23,6 +23,7 @@ type MemberDoc = {
   position?: string;
   mokjang?: string; // 소속 목장
   photo?: MemberPhoto;
+  vehicles?: { plate: string; model?: string; color?: string; createdAt?: Date }[]; // 홈페이지 마이페이지에서 등록
   passwordHash?: string;
   role: "member" | "admin";
   accounts?: { provider: string; providerAccountId: string }[];
@@ -123,7 +124,15 @@ export async function listMembers({ q, position, mokjang, page = 1 }: MemberQuer
     // 연락처는 하이픈 없이 입력해도 찾을 수 있게 숫자만 비교합니다. (010-1234-5678 ↔ 01012345678)
     const digits = keyword.replace(/\D/g, "");
     const phoneRe = digits.length >= 3 ? new RegExp(digits.split("").join("-?")) : null;
-    filter.$or = [{ name: re }, { email: re }, ...(phoneRe ? [{ phone: phoneRe }] : [{ phone: re }])];
+    // 차량 번호는 공백·하이픈 없이 저장되어 있으므로 검색어에서도 빼고 비교합니다. (12가 3456 → 12가3456)
+    const plate = keyword.replace(/[\s-]/g, "");
+    const plateRe = /[가-힣]/.test(plate) || digits.length >= 4 ? new RegExp(escapeRegex(plate)) : null;
+    filter.$or = [
+      { name: re },
+      { email: re },
+      ...(phoneRe ? [{ phone: phoneRe }] : [{ phone: re }]),
+      ...(plateRe ? [{ "vehicles.plate": plateRe }] : []),
+    ];
   }
   if (position === "none") filter.position = { $exists: false };
   else if (position) filter.position = position;

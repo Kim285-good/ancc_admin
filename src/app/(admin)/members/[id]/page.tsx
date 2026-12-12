@@ -80,6 +80,23 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
             </dl>
           </Card>
 
+          <Card title="등록 차량">
+            {member.vehicles?.length ? (
+              <ul className="divide-y divide-line">
+                {member.vehicles.map((v) => (
+                  <li key={v.plate} className="flex items-center gap-4 py-3">
+                    <span className="rounded-lg border-2 border-ink px-2.5 py-0.5 font-semibold tracking-wide tabular-nums">
+                      {v.plate.replace(/^(.*[가-힣])(\d{4})$/, "$1 $2")}
+                    </span>
+                    <span className="text-sm text-muted">{[v.model, v.color].filter(Boolean).join(" · ") || "차종 미입력"}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted">등록된 차량이 없습니다. 회원이 홈페이지 마이페이지에서 등록할 수 있습니다.</p>
+            )}
+          </Card>
+
           <div className="grid gap-6 md:grid-cols-2">
             <Card title="권한">
               <p className="mb-4 text-sm">

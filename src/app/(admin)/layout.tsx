@@ -6,6 +6,7 @@ import { AdminNav } from "./AdminNav";
 /** 메뉴는 기능이 추가될 때마다 여기에 늘려갑니다. */
 const navItems = [
   { href: "/members", label: "회원" },
+  { href: "/notices", label: "공지사항" },
   { href: "/albums", label: "사진첩" },
   { href: "/consultations", label: "상담 예약" },
   { href: "/settings", label: "설정" },
