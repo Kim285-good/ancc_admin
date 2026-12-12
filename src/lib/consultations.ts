@@ -32,7 +32,22 @@ type ConsultationDoc = {
 
 export type Consultation = ConsultationDoc & { id: string };
 
-const col = async () => (await getDb()).collection<ConsultationDoc>("consultations");
+let indexesReady: Promise<unknown> | undefined;
+
+/** 홈페이지(ancc/src/lib/consultations.ts)와 같은 인덱스. 어느 쪽이 먼저 열어도 한 번만 만들어집니다. */
+async function col() {
+  const c = (await getDb()).collection<ConsultationDoc>("consultations");
+  indexesReady ??= Promise.all([
+    c.createIndex({ createdAt: -1 }),
+    c.createIndex({ status: 1, createdAt: -1 }),
+    c.createIndex({ phone: 1, createdAt: -1 }),
+  ]).catch((err) => {
+    indexesReady = undefined;
+    throw err;
+  });
+  await indexesReady;
+  return c;
+}
 const toId = (id: string) => (ObjectId.isValid(id) && id.length === 24 ? new ObjectId(id) : null);
 
 export async function listConsultations(status?: string) {
