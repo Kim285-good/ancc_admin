@@ -35,7 +35,7 @@ export default async function AlbumEditPage({ params }: PageProps<"/albums/[id]"
                 href={new URL(`/news/gallery/${album.id}`, siteUrl).toString()}
                 target="_blank"
                 rel="noreferrer"
-                className="text-sm font-medium text-accent hover:underline"
+                className="text-sm font-normal text-accent hover:underline"
               >
                 홈페이지에서 보기 ↗
               </a>

@@ -12,7 +12,7 @@ const errorMessages: Record<string, string> = {
 };
 
 const inputClass =
-  "mt-2 block h-12 w-full rounded-xl border border-line bg-white px-4 text-base outline-none transition focus:border-ink focus:ring-2 focus:ring-ink/10";
+  "mt-2 block h-12 w-full rounded-xl border border-line bg-white px-4 text-base outline-none transition focus:border-accent-focus focus:ring-2 focus:ring-accent-focus/20";
 
 export function LoginForm() {
   const [state, action, pending] = useActionState(login, undefined);
@@ -41,7 +41,7 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={pending}
-        className="h-12 w-full rounded-xl bg-ink font-semibold text-white transition hover:bg-ink/90 disabled:opacity-60"
+        className="h-12 w-full rounded-full bg-accent text-white transition hover:bg-accent-focus disabled:opacity-60"
       >
         {pending ? "로그인 중…" : "로그인"}
       </button>

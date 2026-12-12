@@ -76,7 +76,7 @@ export function DeleteMemberButton({ id, name, isSelf }: { id: string; name: str
             });
           }}
         >
-          <h2 id={titleId} className="text-lg font-bold">
+          <h2 id={titleId} className="text-lg font-semibold">
             {name}님 탈퇴 처리
           </h2>
           <ul className="mt-3 list-inside list-disc space-y-1 text-sm text-muted">
@@ -104,7 +104,7 @@ export function DeleteMemberButton({ id, name, isSelf }: { id: string; name: str
             <button type="button" onClick={close} className={buttonClass.secondary}>
               취소
             </button>
-            <button type="submit" disabled={pending || text.trim() !== "탈퇴"} className="inline-flex h-11 items-center justify-center rounded-xl bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50">
+            <button type="submit" disabled={pending || text.trim() !== "탈퇴"} className="inline-flex h-11 items-center justify-center rounded-full bg-red-600 px-5 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50">
               {pending ? "처리 중…" : "탈퇴 처리"}
             </button>
           </div>

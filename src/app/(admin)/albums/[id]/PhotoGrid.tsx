@@ -22,7 +22,7 @@ export function PhotoGrid({ albumId, photos }: { albumId: string; photos: { src:
           {i === 0 && (
             <span className="absolute top-2 left-2 rounded-full bg-ink/80 px-2 py-0.5 text-xs font-semibold text-white">대표</span>
           )}
-          <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-gradient-to-t from-black/60 p-2 opacity-100 transition sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
+          <div className="absolute inset-x-0 bottom-0 flex justify-end gap-1 bg-black/45 p-2 opacity-100 transition sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100">
             {i > 0 && (
               <button
                 type="button"

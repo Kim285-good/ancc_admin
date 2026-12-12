@@ -176,7 +176,7 @@ function Stat({ label, value, sub }: { label: string; value: number; sub?: strin
   return (
     <span className="flex items-baseline gap-2">
       <span className="text-sm text-muted">{label}</span>
-      <strong className="text-xl font-bold tabular-nums">{value.toLocaleString("ko-KR")}</strong>
+      <strong className="text-xl font-semibold tabular-nums">{value.toLocaleString("ko-KR")}</strong>
       {sub && <span className="text-xs text-muted">{sub}</span>}
     </span>
   );
