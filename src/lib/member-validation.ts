@@ -1,4 +1,4 @@
-import { POSITIONS } from "@/lib/members-shared";
+import { MOKJANGS, POSITIONS } from "@/lib/members-shared";
 
 /**
  * 관리자 회원 정보 수정 검증 — 홈페이지(ancc/src/lib/auth/validation.ts)의 회원가입 규칙과 같습니다.
@@ -11,6 +11,7 @@ export type MemberValues = {
   birthDate: string;
   gender: string;
   position: string;
+  mokjang: string;
   zonecode: string;
   address: string;
   addressDetail: string;
@@ -47,6 +48,7 @@ export function validateMember(form: FormData) {
     birthDate: get("birthDate"),
     gender: get("gender"),
     position: get("position"),
+    mokjang: get("mokjang"),
     zonecode: get("zonecode"),
     address: get("address"),
     addressDetail: get("addressDetail"),
@@ -72,6 +74,7 @@ export function validateMember(form: FormData) {
 
   if (values.gender !== "male" && values.gender !== "female") errors.gender = "성별을 선택해 주세요.";
   if (!(POSITIONS as readonly string[]).includes(values.position)) errors.position = "직분을 선택해 주세요.";
+  if (!(MOKJANGS as readonly string[]).includes(values.mokjang)) errors.mokjang = "소속 목장을 선택해 주세요.";
 
   return { values, errors, ok: Object.keys(errors).length === 0 };
 }

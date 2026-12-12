@@ -32,7 +32,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           title={member.name}
           actions={
             <p className="text-sm text-muted">
-              {[member.position, member.role === "admin" && "관리자", age !== null && `만 ${age}세`].filter(Boolean).join(" · ")}
+              {[member.mokjang ? `${member.mokjang} 목장` : "목장 미배정", member.position, member.role === "admin" && "관리자", age !== null && `만 ${age}세`].filter(Boolean).join(" · ")}
             </p>
           }
         />
@@ -61,6 +61,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
                 birthDate: member.birthDate ?? "",
                 gender: member.gender ?? "",
                 position: member.position ?? "",
+                mokjang: member.mokjang ?? "",
                 zonecode: member.address?.zonecode ?? "",
                 address: member.address?.address ?? "",
                 addressDetail: member.address?.detail ?? "",

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { buttonClass, Card, inputClass, PageHeader } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { formatDate } from "@/lib/format";
-import { GENDER_LABELS, getMemberStats, listMembers, METHOD_LABELS, POSITIONS } from "@/lib/members";
+import { GENDER_LABELS, getMemberStats, listMembers, METHOD_LABELS, MOKJANGS, POSITIONS } from "@/lib/members";
 
 export const metadata: Metadata = { title: "회원 현황" };
 
@@ -13,13 +13,14 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
   const str = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
   const q = str(sp.q);
   const position = str(sp.position);
+  const mokjang = str(sp.mokjang);
   const page = Number(str(sp.page)) || 1;
 
-  const [stats, list] = await Promise.all([getMemberStats(), listMembers({ q, position, page })]);
-  const filtered = Boolean(q || position);
+  const [stats, list] = await Promise.all([getMemberStats(), listMembers({ q, position, mokjang, page })]);
+  const filtered = Boolean(q || position || mokjang);
 
   const pageHref = (p: number) => {
-    const params = new URLSearchParams({ ...(q && { q }), ...(position && { position }), ...(p > 1 && { page: String(p) }) });
+    const params = new URLSearchParams({ ...(q && { q }), ...(position && { position }), ...(mokjang && { mokjang }), ...(p > 1 && { page: String(p) }) });
     const s = params.toString();
     return s ? `/members?${s}` : "/members";
   };
@@ -36,14 +37,19 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
           <Stat label="이메일 인증" value={stats.verified} sub={percent(stats.verified, stats.total)} />
           <Stat label="관리자" value={stats.admins} />
           <span className="ml-auto flex items-center gap-1.5 text-sm text-muted group-hover:text-ink">
-            <span className="group-open:hidden">직분 · 성별 보기</span>
+            <span className="group-open:hidden">목장 · 직분 · 성별 보기</span>
             <span className="hidden group-open:inline">접기</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden className="transition group-open:rotate-180">
               <path d="M6 9l6 6 6-6" />
             </svg>
           </span>
         </summary>
-        <div className="grid gap-x-10 gap-y-6 border-t border-line px-5 py-5 lg:grid-cols-2">
+        <div className="grid gap-x-10 gap-y-6 border-t border-line px-5 py-5 lg:grid-cols-3">
+          <Breakdown
+            title="목장"
+            total={stats.total}
+            rows={stats.byMokjang.map((r) => ({ label: r.key || "미배정", count: r.count }))}
+          />
           <Breakdown
             title="직분"
             total={stats.total}
@@ -66,6 +72,20 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                 검색
               </label>
               <input id="q" name="q" type="search" defaultValue={q} placeholder="이름 · 이메일 · 연락처" className={`${inputClass} h-11 border-line py-0`} />
+            </div>
+            <div>
+              <label htmlFor="mokjang" className="block text-sm font-semibold">
+                목장
+              </label>
+              <select id="mokjang" name="mokjang" defaultValue={mokjang} className={`${inputClass} h-11 border-line py-0 pr-10`}>
+                <option value="">전체</option>
+                {MOKJANGS.map((p) => (
+                  <option key={p} value={p}>
+                    {p}
+                  </option>
+                ))}
+                <option value="none">미배정</option>
+              </select>
             </div>
             <div>
               <label htmlFor="position" className="block text-sm font-semibold">
@@ -99,10 +119,11 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
             <p className="mt-4 rounded-xl bg-surface p-8 text-center text-sm text-muted">{filtered ? "검색 결과 없음" : "회원 없음"}</p>
           ) : (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[56rem] text-left text-sm">
+              <table className="w-full min-w-[62rem] text-left text-sm">
                 <thead className="border-y border-line bg-surface text-xs text-muted">
                   <tr>
                     <th scope="col" className="px-3 py-2.5 font-semibold">이름</th>
+                    <th scope="col" className="px-3 py-2.5 font-semibold">목장</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">직분</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">연락처</th>
                     <th scope="col" className="px-3 py-2.5 font-semibold">이메일</th>
@@ -120,6 +141,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                         </Link>
                         {m.role === "admin" && <Badge tone="accent">관리자</Badge>}
                       </td>
+                      <td className="px-3 py-3">{m.mokjang ?? <Badge>미배정</Badge>}</td>
                       <td className="px-3 py-3">{m.position ?? <Muted />}</td>
                       <td className="px-3 py-3 tabular-nums">{m.phone ?? <Muted />}</td>
                       <td className="px-3 py-3">

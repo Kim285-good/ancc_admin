@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { buttonClass, FieldError, inputClass } from "@/components/ui";
 import type { MemberValues } from "@/lib/member-validation";
-import { GENDER_LABELS, POSITIONS } from "@/lib/members-shared";
+import { GENDER_LABELS, MOKJANGS, POSITIONS } from "@/lib/members-shared";
 import type { MemberFormState } from "../actions";
 
 /** 회원 정보 수정 폼 */
@@ -36,7 +36,7 @@ export function MemberForm({
     </div>
   );
 
-  const select = (name: "gender" | "position", label: string, options: { value: string; label: string }[]) => (
+  const select = (name: "gender" | "position" | "mokjang", label: string, options: { value: string; label: string }[]) => (
     <div>
       <label htmlFor={`m-${name}`} className="block text-xs font-semibold text-muted">
         {label}
@@ -71,6 +71,7 @@ export function MemberForm({
       <div className="grid gap-x-6 gap-y-5 sm:grid-cols-2">
         {field("name", "이름", { maxLength: 30, autoComplete: "off" })}
         {select("position", "직분", POSITIONS.map((p) => ({ value: p, label: p })))}
+        {select("mokjang", "소속 목장", MOKJANGS.map((p) => ({ value: p, label: p })))}
         {select("gender", "성별", Object.entries(GENDER_LABELS).map(([value, label]) => ({ value, label })))}
         {field("birthDate", "생년월일", { type: "date" })}
         {field("phone", "연락처", { type: "tel", placeholder: "010-1234-5678", autoComplete: "off" })}

@@ -10,7 +10,7 @@ import type { MemberValues } from "@/lib/member-validation";
  * 비밀번호 해시는 DB 에서 "있음/없음"(hasPassword)으로만 바꿔서 가져옵니다.
  */
 
-export { GENDER_LABELS, METHOD_LABELS, POSITIONS } from "./members-shared";
+export { GENDER_LABELS, METHOD_LABELS, MOKJANGS, POSITIONS } from "./members-shared";
 
 type MemberDoc = {
   name: string;
@@ -21,6 +21,7 @@ type MemberDoc = {
   birthDate?: string;
   gender?: string;
   position?: string;
+  mokjang?: string; // 소속 목장
   photo?: MemberPhoto;
   passwordHash?: string;
   role: "member" | "admin";
@@ -63,6 +64,7 @@ export type MemberStats = {
   verified: number;
   admins: number;
   byPosition: { key: string; count: number }[];
+  byMokjang: { key: string; count: number }[];
   byGender: { key: string; count: number }[];
 };
 
@@ -77,6 +79,7 @@ export async function getMemberStats(): Promise<MemberStats> {
       verified: { n: number }[];
       admins: { n: number }[];
       byPosition: { _id: string | null; count: number }[];
+      byMokjang: { _id: string | null; count: number }[];
       byGender: { _id: string | null; count: number }[];
     }>([
       {
@@ -86,6 +89,7 @@ export async function getMemberStats(): Promise<MemberStats> {
           verified: [{ $match: { emailVerifiedAt: { $type: "date" } } }, { $count: "n" }],
           admins: [{ $match: { role: "admin" } }, { $count: "n" }],
           byPosition: group("$position"),
+          byMokjang: group("$mokjang"),
           byGender: group("$gender"),
         },
       },
@@ -100,17 +104,18 @@ export async function getMemberStats(): Promise<MemberStats> {
     verified: n(r.verified),
     admins: n(r.admins),
     byPosition: rows(r.byPosition),
+    byMokjang: rows(r.byMokjang),
     byGender: rows(r.byGender),
   };
 }
 
 // ── 목록 ──────────────────────────────────────────────
 
-export type MemberQuery = { q?: string; position?: string; page?: number };
+export type MemberQuery = { q?: string; position?: string; mokjang?: string; page?: number };
 
 const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-export async function listMembers({ q, position, page = 1 }: MemberQuery) {
+export async function listMembers({ q, position, mokjang, page = 1 }: MemberQuery) {
   const filter: Filter<MemberDoc> = {};
   const keyword = q?.trim().slice(0, 50);
   if (keyword) {
@@ -122,6 +127,8 @@ export async function listMembers({ q, position, page = 1 }: MemberQuery) {
   }
   if (position === "none") filter.position = { $exists: false };
   else if (position) filter.position = position;
+  if (mokjang === "none") filter.mokjang = { $exists: false };
+  else if (mokjang) filter.mokjang = mokjang;
 
   const col = await users();
   const current = Math.max(1, Math.floor(page) || 1);
@@ -175,6 +182,7 @@ export async function updateMember(id: string, v: MemberValues) {
           birthDate: v.birthDate,
           gender: v.gender,
           position: v.position,
+          mokjang: v.mokjang,
           address: { zonecode: v.zonecode, address: v.address, ...(v.addressDetail && { detail: v.addressDetail }) },
           updatedAt: new Date(),
         },
