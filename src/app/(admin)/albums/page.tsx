@@ -17,14 +17,14 @@ export default async function AlbumsPage() {
         title="사진첩"
         actions={
           <Link href="/albums/new" className={buttonClass.primary}>
-            새 사진첩
+            사진첩 등록
           </Link>
         }
       />
 
       {albums.length === 0 ? (
         <p className="mt-8 rounded-2xl border border-line bg-white p-10 text-center text-muted">
-          아직 사진첩이 없습니다. 「새 사진첩」을 눌러 만들어 보세요.
+          아직 사진첩이 없습니다.
         </p>
       ) : (
         <ul className="mt-6 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">

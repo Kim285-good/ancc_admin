@@ -44,7 +44,7 @@ const fromDateString = (iso: string) => new Date(`${iso}T00:00:00+09:00`);
 
 export const todayString = () => toDateString(new Date());
 
-const parseId = (id: string) => (ObjectId.isValid(id) && id.length === 24 ? new ObjectId(id) : null);
+const parseId = (id: string) => (typeof id === "string" && id.length === 24 && ObjectId.isValid(id) ? new ObjectId(id) : null);
 
 const toAlbum = (d: WithId<AlbumDoc>): Album => ({
   id: d._id.toHexString(),
@@ -69,17 +69,21 @@ export async function getAlbum(id: string): Promise<Album | null> {
   return doc && toAlbum(doc);
 }
 
-export async function createAlbum(input: AlbumInput): Promise<string> {
+export const newAlbumId = () => new ObjectId().toHexString();
+export const isAlbumId = (id: string) => parseId(id) !== null;
+
+/** 사진첩을 사진과 함께 저장합니다. 같은 id 로 다시 불려도(응답이 끊겨 다시 시도한 경우) 하나만 저장됩니다. */
+export async function createAlbum(id: string, input: AlbumInput, photos: PhotoDoc[]) {
   const now = new Date();
-  const { insertedId } = await (await albums()).insertOne({
+  const doc = {
     title: input.title,
     date: fromDateString(input.date),
     ...(input.description && { description: input.description }),
-    photos: [],
+    photos,
     createdAt: now,
     updatedAt: now,
-  });
-  return insertedId.toHexString();
+  };
+  await (await albums()).updateOne({ _id: new ObjectId(id) }, { $setOnInsert: doc }, { upsert: true });
 }
 
 export async function updateAlbum(id: string, input: AlbumInput) {

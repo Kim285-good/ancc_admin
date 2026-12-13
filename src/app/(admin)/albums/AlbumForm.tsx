@@ -2,24 +2,23 @@
 
 import { useActionState } from "react";
 import { buttonClass, FieldError, inputClass } from "@/components/ui";
-import type { AlbumFormState } from "./actions";
+import type { AlbumErrors, AlbumFormState } from "./actions";
 
-type Values = { title: string; date: string; description: string };
+export type AlbumValues = { title: string; date: string; description: string };
 
-/** 사진첩 제목·날짜·설명 입력 (새로 만들기 / 수정 공용) */
+/** 사진첩 제목·날짜·설명 수정 */
 export function AlbumForm({
   action,
   defaults,
   submitLabel,
 }: {
   action: (prev: AlbumFormState, form: FormData) => Promise<AlbumFormState>;
-  defaults: Values;
+  defaults: AlbumValues;
   submitLabel: string;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   const values = state?.values ?? defaults;
   const errors = state?.errors ?? {};
-  const border = (err?: string) => (err ? "border-red-600" : "border-line");
 
   return (
     // key: 저장 후 서버가 돌려준 값으로 입력칸을 다시 채웁니다
@@ -29,6 +28,20 @@ export function AlbumForm({
           {state.message}
         </p>
       )}
+      <AlbumFields values={values} errors={errors} />
+      <button type="submit" disabled={pending} className={buttonClass.primary}>
+        {pending ? "저장 중…" : submitLabel}
+      </button>
+    </form>
+  );
+}
+
+/** 제목·날짜·설명 입력칸 (등록 / 수정 공용) */
+export function AlbumFields({ values, errors }: { values: AlbumValues; errors: AlbumErrors }) {
+  const border = (err?: string) => (err ? "border-red-600" : "border-line");
+
+  return (
+    <>
       <div>
         <label htmlFor="title" className="block text-sm font-semibold">
           제목
@@ -78,9 +91,6 @@ export function AlbumForm({
         />
         <FieldError id="description-error">{errors.description}</FieldError>
       </div>
-      <button type="submit" disabled={pending} className={buttonClass.primary}>
-        {pending ? "저장 중…" : submitLabel}
-      </button>
-    </form>
+    </>
   );
 }

@@ -4,11 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { buttonClass } from "@/components/ui";
 import { addPhotos, getUploadTicket, type UploadedPhoto } from "../actions";
-
-/** Cloudinary 무료 요금제의 이미지 한 장 최대 크기 */
-const MAX_BYTES = 10 * 1024 * 1024;
-/** 동시에 올리는 장수 */
-const CONCURRENCY = 3;
+import { rejectReason, uploadAll } from "../upload";
 
 type Progress = { done: number; total: number; failed: string[] };
 
@@ -23,11 +19,13 @@ export function PhotoUploader({ albumId }: { albumId: string }) {
   async function upload(fileList: FileList) {
     setMessage(null);
     const files = [...fileList];
-    const tooBig = files.filter((f) => f.size > MAX_BYTES).map((f) => `${f.name} (10MB 초과)`);
-    const notImage = files.filter((f) => f.type && !f.type.startsWith("image/")).map((f) => `${f.name} (이미지 아님)`);
-    const queue = files.filter((f) => f.size <= MAX_BYTES && (!f.type || f.type.startsWith("image/")));
+    const failed = files.flatMap((f) => {
+      const reason = rejectReason(f);
+      return reason ? [`${f.name} (${reason})`] : [];
+    });
+    const queue = files.filter((f) => !rejectReason(f));
     if (queue.length === 0) {
-      setProgress({ done: 0, total: 0, failed: [...tooBig, ...notImage] });
+      setProgress({ done: 0, total: 0, failed });
       return;
     }
 
@@ -36,39 +34,17 @@ export function PhotoUploader({ albumId }: { albumId: string }) {
       setMessage(result.error);
       return;
     }
-    const ticket = result;
 
-    const failed = [...tooBig, ...notImage];
     const uploaded: (UploadedPhoto | undefined)[] = []; // 고른 순서를 지키도록 자리(index)에 넣습니다
     let done = 0;
     setProgress({ done, total: queue.length, failed });
 
-    async function uploadOne(file: File, index: number) {
-      const body = new FormData();
-      for (const [k, v] of Object.entries(ticket.fields)) body.append(k, v);
-      body.append("file", file);
-      try {
-        const res = await fetch(ticket.url, { method: "POST", body });
-        const json = await res.json();
-        if (!res.ok) throw new Error(json?.error?.message ?? res.statusText);
-        uploaded[index] = { url: json.secure_url, publicId: json.public_id, width: json.width, height: json.height };
-      } catch (err) {
-        console.error(err);
-        failed.push(file.name);
-      }
+    await uploadAll(result, queue, (index, photo) => {
+      if (photo) uploaded[index] = photo;
+      else failed.push(queue[index].name);
       done += 1;
       setProgress({ done, total: queue.length, failed: [...failed] });
-    }
-
-    // 몇 장씩 나눠 동시에 올립니다.
-    let next = 0;
-    const workers = Array.from({ length: Math.min(CONCURRENCY, queue.length) }, async () => {
-      while (next < queue.length) {
-        const index = next++;
-        await uploadOne(queue[index], index);
-      }
     });
-    await Promise.all(workers);
 
     const succeeded = uploaded.filter((u): u is UploadedPhoto => Boolean(u));
     if (succeeded.length > 0) {

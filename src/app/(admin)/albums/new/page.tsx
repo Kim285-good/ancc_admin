@@ -3,10 +3,9 @@ import Link from "next/link";
 import { Card, PageHeader } from "@/components/ui";
 import { todayString } from "@/lib/albums";
 import { requireAdmin } from "@/lib/auth/require-admin";
-import { createAlbum } from "../actions";
-import { AlbumForm } from "../AlbumForm";
+import { NewAlbumForm } from "./NewAlbumForm";
 
-export const metadata: Metadata = { title: "새 사진첩" };
+export const metadata: Metadata = { title: "사진첩 등록" };
 
 export default async function NewAlbumPage() {
   await requireAdmin();
@@ -17,12 +16,11 @@ export default async function NewAlbumPage() {
         ← 사진첩
       </Link>
       <div className="mt-4">
-        <PageHeader title="새 사진첩" />
+        <PageHeader title="사진첩 등록" />
       </div>
       <div className="mt-6 max-w-2xl">
         <Card>
-          <p className="mb-5 text-sm text-muted">사진첩을 만든 뒤 다음 화면에서 사진을 올릴 수 있습니다.</p>
-          <AlbumForm action={createAlbum} defaults={{ title: "", date: todayString(), description: "" }} submitLabel="만들기" />
+          <NewAlbumForm defaults={{ title: "", date: todayString(), description: "" }} />
         </Card>
       </div>
     </>
