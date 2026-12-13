@@ -32,7 +32,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           title={member.name}
           actions={
             <p className="text-sm text-muted">
-              {[member.mokjang ? `${member.mokjang} 목장` : "목장 미배정", member.position, member.role === "admin" && "관리자", age !== null && `만 ${age}세`].filter(Boolean).join(" · ")}
+              {[!member.mokjang ? "목장 미배정" : member.mokjang === "모르겠음" ? "목장 모르겠음" : `${member.mokjang} 목장`, member.position === "모르겠음" ? "직분 모르겠음" : member.position, member.role === "admin" && "관리자", age !== null && `만 ${age}세`].filter(Boolean).join(" · ")}
             </p>
           }
         />
