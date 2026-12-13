@@ -6,7 +6,7 @@ import "server-only";
  *
  * 알림이 실패해도 저장은 이미 끝났으므로 오류는 기록만 합니다. 이 경우 캐시가 만료되면(수 시간 내) 반영됩니다.
  */
-export async function revalidateSite(tag: "sermons" | "notices" | "albums" | "settings") {
+export async function revalidateSite(tag: "sermons" | "notices" | "albums" | "press" | "settings") {
   const siteUrl = process.env.SITE_URL;
   const secret = process.env.REVALIDATE_SECRET;
   if (!siteUrl || !secret) {

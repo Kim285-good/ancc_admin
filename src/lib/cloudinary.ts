@@ -66,6 +66,24 @@ export function toPhotoSrc(url: string, publicId: string, folder: string): strin
   return browserFriendly.includes(match[2].toLowerCase()) ? url : url.replace(/\.[a-z0-9]+$/i, ".jpg");
 }
 
+/** 인터넷에 있는 사진을 주소로 올립니다. (사진은 Cloudinary 가 직접 내려받음) 실패하면 null */
+export async function uploadFromUrl(source: string, folder: string): Promise<{ src: string; publicId: string } | null> {
+  try {
+    const { url, fields } = createUploadTicket(folder);
+    const body = new FormData();
+    for (const [k, v] of Object.entries(fields)) body.append(k, v);
+    body.append("file", source);
+    const res = await fetch(url, { method: "POST", body, signal: AbortSignal.timeout(30_000) });
+    if (!res.ok) throw new Error(`${res.status} ${await res.text()}`);
+    const json = (await res.json()) as { secure_url: string; public_id: string };
+    const src = toPhotoSrc(json.secure_url, json.public_id, folder);
+    return src ? { src, publicId: json.public_id } : null;
+  } catch (err) {
+    console.error("[cloudinary] 주소로 사진 올리기 실패", source, err);
+    return null;
+  }
+}
+
 /** 실패해도 화면 흐름을 막지 않도록 오류는 기록만 합니다. */
 export async function deleteImage(publicId: string, { private: isPrivate = false } = {}) {
   try {
