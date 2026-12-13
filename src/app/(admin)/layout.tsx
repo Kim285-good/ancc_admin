@@ -17,7 +17,7 @@ const navItems = [
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
-      <aside className="border-b border-line bg-white md:w-56 md:shrink-0 md:border-r md:border-b-0">
+      <aside className="relative border-b border-line bg-white md:sticky md:top-0 md:flex md:h-dvh md:w-56 md:shrink-0 md:flex-col md:overflow-y-auto md:border-r md:border-b-0">
         <div className="px-5 py-5">
           <p className="text-xs font-semibold text-muted">열방교회</p>
           <p className="text-[21px] font-semibold">관리자</p>
@@ -26,8 +26,14 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={<div className="h-11 md:h-24" />}>
           <AdminNav items={navItems} />
         </Suspense>
+        {/* 이름 · 로그아웃: 데스크톱은 왼쪽 맨 아래, 모바일은 위쪽 막대의 오른쪽 */}
+        <div className="absolute top-5 right-5 text-sm md:static md:mt-auto md:border-t md:border-line md:px-5 md:py-4">
+          <Suspense fallback={null}>
+            <AdminAccount />
+          </Suspense>
+        </div>
       </aside>
-      <div className="flex flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col">
         {/* 권한 확인은 요청마다 쿠키·DB를 읽으므로 Suspense 안에서 실행합니다 */}
         <Suspense fallback={<div className="p-8 text-sm text-muted">불러오는 중…</div>}>
           <AdminGate>{children}</AdminGate>
@@ -38,18 +44,20 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 }
 
 async function AdminGate({ children }: { children: ReactNode }) {
+  await requireAdmin();
+  return <main className="flex-1 p-6 md:p-8">{children}</main>;
+}
+
+async function AdminAccount() {
   const admin = await requireAdmin();
   return (
-    <>
-      <header className="sticky top-0 z-10 flex items-center justify-end gap-4 border-b border-black/5 bg-surface/80 px-6 py-3 text-sm backdrop-blur-xl backdrop-saturate-[1.8]">
-        <span>{admin.name}님</span>
-        <form action={logout}>
-          <button type="submit" className="text-accent hover:underline">
-            로그아웃
-          </button>
-        </form>
-      </header>
-      <main className="flex-1 p-6 md:p-8">{children}</main>
-    </>
+    <div className="flex items-center justify-between gap-4">
+      <span className="truncate font-semibold">{admin.name}님</span>
+      <form action={logout} className="shrink-0">
+        <button type="submit" className="text-accent hover:underline">
+          로그아웃
+        </button>
+      </form>
+    </div>
   );
 }
