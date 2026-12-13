@@ -37,6 +37,8 @@ export type Member = Omit<MemberDoc, "passwordHash" | "accounts"> & {
   id: string;
   /** 로그인 방법: "email" + 연결된 소셜 계정 */
   methods: string[];
+  /** 이메일 인증으로 표시할지. 카카오가 연결된 회원은 인증 절차가 없으므로 인증으로 봅니다. (홈페이지 needsEmailVerification 과 같은 규칙) */
+  emailVerified: boolean;
 };
 
 const PAGE_SIZE = 20;
@@ -55,6 +57,7 @@ const toMember = ({ _id, hasPassword, accounts, ...rest }: SafeDoc): Member => (
   ...rest,
   id: _id.toHexString(),
   methods: [...(hasPassword ? ["email"] : []), ...(accounts ?? []).map((a) => a.provider)],
+  emailVerified: Boolean(rest.email && (rest.emailVerifiedAt || accounts?.some((a) => a.provider === "kakao"))),
 });
 
 // ── 현황 ──────────────────────────────────────────────
@@ -87,7 +90,10 @@ export async function getMemberStats(): Promise<MemberStats> {
         $facet: {
           total: [{ $count: "n" }],
           recent30: [{ $match: { createdAt: { $gte: since } } }, { $count: "n" }],
-          verified: [{ $match: { emailVerifiedAt: { $type: "date" } } }, { $count: "n" }],
+          verified: [
+            { $match: { email: { $type: "string" }, $or: [{ emailVerifiedAt: { $type: "date" } }, { "accounts.provider": "kakao" }] } },
+            { $count: "n" },
+          ],
           admins: [{ $match: { role: "admin" } }, { $count: "n" }],
           byPosition: group("$position"),
           byMokjang: group("$mokjang"),

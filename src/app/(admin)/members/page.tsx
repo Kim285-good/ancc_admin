@@ -150,7 +150,7 @@ export default async function MembersPage({ searchParams }: PageProps<"/members"
                         {m.email ? (
                           <>
                             {m.email}
-                            {m.emailVerifiedAt ? <Badge tone="accent">인증</Badge> : <Badge>미인증</Badge>}
+                            {m.emailVerified ? <Badge tone="accent">인증</Badge> : <Badge>미인증</Badge>}
                           </>
                         ) : (
                           <Muted />

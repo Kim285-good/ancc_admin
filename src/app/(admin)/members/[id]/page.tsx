@@ -72,7 +72,7 @@ export default async function MemberPage({ params }: PageProps<"/members/[id]">)
           <Card title="계정">
             <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2">
               <Item label="로그인 방법">{member.methods.map((x) => METHOD_LABELS[x] ?? x).join(" · ")}</Item>
-              <Item label="이메일 인증">{member.emailVerifiedAt ? formatDateTime(member.emailVerifiedAt) : member.email && "미인증"}</Item>
+              <Item label="이메일 인증">{member.emailVerifiedAt ? formatDateTime(member.emailVerifiedAt) : member.email && (member.emailVerified ? "인증" : "미인증")}</Item>
               <Item label="가입일">{formatDateTime(member.createdAt)}</Item>
               <Item label="최근 로그인">{member.lastLoginAt && formatDateTime(member.lastLoginAt)}</Item>
               <Item label="개인정보 동의">{member.privacyAgreedAt && formatDateTime(member.privacyAgreedAt)}</Item>
