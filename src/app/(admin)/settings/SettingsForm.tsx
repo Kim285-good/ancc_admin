@@ -28,7 +28,7 @@ export function SettingsForm({ defaults }: { defaults: { sermonsUrl: string } })
           설교 링크 <span className="font-normal text-muted">(선택)</span>
         </label>
         <p className="mt-1 text-sm text-muted">
-          홈페이지의 ‘설교’ 메뉴를 누르면 이 주소가 새 창으로 열립니다. 비워 두면 홈페이지 안의 설교 목록을 보여줍니다.
+          홈페이지의 ‘설교’ 메뉴를 누르면 이 주소가 새 창으로 열리고, 유튜브 영상 주소면 메인 화면 사진 아래에 썸네일로도 나옵니다. 매주 그 주 설교 영상 주소로 바꿔 주세요. 비워 두면 홈페이지 안의 설교 목록을 보여줍니다.
         </p>
         <input
           id="sermonsUrl"

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buttonClass, PageHeader } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { listNotices } from "@/lib/notices";
+import { toPlainText } from "@/lib/rich-text";
 
 export const metadata: Metadata = { title: "공지사항" };
 
@@ -35,7 +36,7 @@ export default async function NoticesPage() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-semibold">{n.title}</p>
-                  <p className="truncate text-sm text-muted">{n.content.split("\n")[0]}</p>
+                  <p className="truncate text-sm text-muted">{(n.format === "html" ? toPlainText(n.content) : n.content).split("\n")[0]}</p>
                 </div>
                 <span className="shrink-0 text-sm text-muted tabular-nums">{n.date.replaceAll("-", ".")}</span>
                 <span aria-hidden className="text-muted">

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Card, PageHeader } from "@/components/ui";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getNotice } from "@/lib/notices";
+import { textToHtml } from "@/lib/rich-text";
 import { updateNotice } from "../actions";
 import { NoticeForm } from "../NoticeForm";
 import { DeleteNoticeButton } from "./DeleteNoticeButton";
@@ -39,7 +40,13 @@ export default async function NoticeEditPage({ params }: { params: Promise<{ id:
         <Card>
           <NoticeForm
             action={updateNotice.bind(null, notice.id)}
-            defaults={{ title: notice.title, content: notice.content, date: notice.date, pinned: notice.pinned }}
+            defaults={{
+              title: notice.title,
+              // 예전 일반 글은 편집기에서 열 수 있도록 문단 HTML 로 바꿔서 보여줍니다.
+              content: notice.format === "html" ? notice.content : textToHtml(notice.content),
+              date: notice.date,
+              pinned: notice.pinned,
+            }}
             submitLabel="저장"
           />
         </Card>

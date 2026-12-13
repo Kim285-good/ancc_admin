@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { buttonClass, FieldError, inputClass } from "@/components/ui";
 import type { NoticeFormState } from "./actions";
+import { RichTextEditor } from "./RichTextEditor";
 
 type Values = { title: string; content: string; date: string; pinned: boolean };
 
@@ -72,21 +73,11 @@ export function NoticeForm({
         </label>
       </div>
       <div>
-        <label htmlFor="content" className="block text-sm font-semibold">
+        <p className="block text-sm font-semibold">
           내용
-        </label>
-        <p className="mt-1 text-sm text-muted">줄을 바꾸면 홈페이지에서 문단이 나뉩니다.</p>
-        <textarea
-          id="content"
-          name="content"
-          required
-          rows={12}
-          maxLength={5000}
-          defaultValue={values.content}
-          aria-invalid={errors.content ? true : undefined}
-          aria-describedby={errors.content ? "content-error" : undefined}
-          className={`${inputClass} ${border(errors.content)} leading-relaxed`}
-        />
+        </p>
+        <p className="mt-1 text-sm text-muted">글꼴·크기·색·정렬을 바꾸거나 사진을 넣을 수 있습니다. 홈페이지에 보이는 모습 그대로 저장됩니다.</p>
+        <RichTextEditor name="content" defaultValue={values.content} invalid={!!errors.content} describedBy={errors.content ? "content-error" : undefined} />
         <FieldError id="content-error">{errors.content}</FieldError>
       </div>
       <div className="flex items-center gap-3">
