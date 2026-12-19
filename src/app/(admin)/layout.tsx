@@ -10,6 +10,7 @@ const navItems = [
   { href: "/albums", label: "사진첩" },
   { href: "/press", label: "언론보도" },
   { href: "/consultations", label: "상담 예약" },
+  { href: "/analytics", label: "방문 통계" },
   { href: "/settings", label: "설정" },
 ];
 

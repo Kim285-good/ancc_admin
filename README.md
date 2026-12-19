@@ -31,6 +31,18 @@ npm run dev            # http://localhost:3001
 
 권한은 요청마다 DB에서 다시 확인하므로, 해제하면 바로 접근이 막힙니다.
 
+## 방문 통계
+
+`/analytics` 화면은 홈페이지(ancc)의 Google Analytics 4 데이터를 읽어 보여줍니다.
+
+1. [Google Analytics](https://analytics.google.com)에서 GA4 속성과 웹 데이터 스트림을 만듭니다. (보고 시간대: 대한민국)
+2. 측정 ID(`G-...`)를 홈페이지 배포 환경의 `NEXT_PUBLIC_GA_MEASUREMENT_ID` 에 넣고 다시 배포합니다.
+3. [Google Cloud](https://console.cloud.google.com)에서 **Google Analytics Data API** 를 켜고, 서비스 계정과 JSON 키를 만듭니다.
+4. GA 관리 → 속성 액세스 관리에서 서비스 계정 이메일을 **뷰어**로 추가합니다.
+5. 관리자 `.env` 에 `GA_PROPERTY_ID`(숫자), `GA_CLIENT_EMAIL`, `GA_PRIVATE_KEY` 를 넣습니다.
+
+GA 보고서는 집계에 하루 이틀 걸릴 수 있으며, 화면에는 어제까지의 통계가 나옵니다.
+
 ## 구조
 
 | 경로 | 설명 |
